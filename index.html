@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0f172a" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="LGS 2027" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" href="./icon-192.png" />
+  <title>LGS 2027 Çalışma Takip</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --dark: #0f172a;
+      --dark2: #1e293b;
+      --text: #0f172a;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #2563eb;
+      --emerald: #10b981;
+      --red: #ef4444;
+      --amber: #f59e0b;
+      --purple: #8b5cf6;
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
+    /* Header & Countdown */
+    .hero {
+      background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+      color: #fff;
+      padding: 18px 16px 20px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.18);
+    }
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .brand-badge {
+      background: #10b981;
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 13px;
+      padding: 5px 9px;
+      border-radius: 10px;
+      letter-spacing: 0.5px;
+    }
+    .brand h1 {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+    }
+    .install-btn {
+      display: none;
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .countdown-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .cd-box {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 12px;
+      padding: 8px 4px;
+      text-align: center;
+    }
+    .cd-num {
+      font-size: 20px;
+      font-weight: 800;
+      color: #38bdf8;
+      font-variant-numeric: tabular-nums;
+    }
+    .cd-lbl {
+      font-size: 10px;
+      color: #cbd5e1;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      margin-top: 2px;
+    }
+    .overall-progress {
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+    .prog-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: #e2e8f0;
+      margin-bottom: 6px;
+    }
+    .prog-track {
+      height: 8px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 99px;
+      overflow: hidden;
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #10b981, #38bdf8);
+      border-radius: 99px;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 14px 14px 24px;
+    }
+    .view { display: none; }
+    .view.active { display: block; }
+
+    /* Week Tabs & Day Pills */
+    .week-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .week-tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      flex: 1;
+    }
+    .week-btn {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 12px;
+      padding: 9px 4px;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+    .week-btn.active {
+      background: var(--dark);
+      color: #fff;
+      border-color: var(--dark);
+    }
+    .today-btn {
+      background: #dbeafe;
+      color: #1d4ed8;
+      border: none;
+      border-radius: 12px;
+      padding: 9px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .day-strip {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 5px;
+      margin-bottom: 14px;
+    }
+    .day-pill {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 7px 2px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+    }
+    .day-pill.active {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+    .day-pill.done {
+      border-color: var(--emerald);
+      background: #ecfdf5;
+    }
+    .day-pill .dp-w {
+      font-size: 10px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .day-pill .dp-d {
+      font-size: 14px;
+      font-weight: 800;
+      margin: 2px 0;
+    }
+    .day-pill .dp-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      margin: 0 auto;
+      background: #cbd5e1;
+    }
+    .day-pill.done .dp-dot { background: var(--emerald); }
+    .day-pill.partial .dp-dot { background: var(--amber); }
+
+    /* Day Header Card */
+    .day-card-head {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+      border: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .day-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 800;
+    }
+    .day-sub {
+      margin: 3px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .day-badge {
+      background: #f1f5f9;
+      color: var(--dark);
+      font-weight: 800;
+      font-size: 13px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      white-space: nowrap;
+    }
+    .day-badge.complete {
+      background: #d1fae5;
+      color: #065f46;
+    }
+
+    /* Task Cards */
+    .task-card {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px;
+      margin-bottom: 10px;
+      transition: all 0.2s ease;
+    }
+    .task-card.checked {
+      background: #f8fafc;
+      border-color: #a7f3d0;
+    }
+    .task-top {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .checkbox {
+      width: 26px;
+      height: 26px;
+      min-width: 26px;
+      border-radius: 8px;
+      border: 2px solid #cbd5e1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 2px;
+      font-size: 15px;
+      font-weight: 800;
+      color: #fff;
+      background: #fff;
+      transition: all 0.15s ease;
+    }
+    .task-card.checked .checkbox {
+      background: var(--emerald);
+      border-color: var(--emerald);
+    }
+    .task-body { flex: 1; }
+    .subject-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .subj-tag {
+      font-size: 11px;
+      font-weight: 800;
+      padding: 3px 8px;
+      border-radius: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.3px;
+    }
+    .subj-Paragraf { background: #ede9fe; color: #5b21b6; }
+    .subj-Matematik { background: #dbeafe; color: #1e40af; }
+    .subj-Fen { background: #d1fae5; color: #065f46; }
+    .subj-Türkçe { background: #fef3c7; color: #92400e; }
+    .subj-İngilizce { background: #fce7f3; color: #9d174d; }
+    .subj-İnkılap { background: #ffedd5; color: #9a3412; }
+    .subj-Din { background: #e0f2fe; color: #075985; }
+    .subj-Tekrar { background: #f1f5f9; color: #334155; }
+    .book-name {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    .task-desc {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.4;
+      color: var(--text);
+    }
+    .task-card.checked .task-desc {
+      text-decoration: line-through;
+      color: var(--muted);
+    }
+
+    /* Video Box for Mother */
+    .video-box {
+      margin-top: 10px;
+      margin-left: 38px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 12px;
+      padding: 9px 11px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .video-info {
+      flex: 1;
+      min-width: 0;
+    }
+    .video-ch {
+      font-size: 11px;
+      font-weight: 800;
+      color: #b91c1c;
+    }
+    .video-title {
+      font-size: 12px;
+      color: #7f1d1d;
+      font-weight: 600;
+      margin-top: 2px;
+      line-height: 1.3;
+    }
+    .yt-btn {
+      background: #dc2626;
+      color: #fff;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 11px;
+      border-radius: 10px;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* WhatsApp Share Button */
+    .wa-btn {
+      width: 100%;
+      margin-top: 6px;
+      background: #16a34a;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      box-shadow: 0 4px 12px rgba(22, 163, 74, 0.22);
+    }
+
+    /* Timer View */
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .timer-display {
+      font-size: 56px;
+      font-weight: 800;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+      color: var(--dark);
+      margin: 14px 0;
+    }
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .preset-btn {
+      background: #f1f5f9;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 6px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+      color: var(--dark);
+    }
+    .preset-btn.active {
+      background: #eff6ff;
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+    .timer-controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--dark);
+      border: none;
+      border-radius: 12px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Notes & Mother Panel */
+    textarea {
+      width: 100%;
+      min-height: 130px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      font-family: inherit;
+      font-size: 14px;
+      resize: vertical;
+      margin-top: 8px;
+    }
+    .guide-list {
+      padding-left: 18px;
+      margin: 8px 0 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: #334155;
+    }
+    .channel-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 13px;
+    }
+    .channel-item:last-child { border-bottom: none; }
+    .channel-link {
+      color: #dc2626;
+      font-weight: 700;
+      text-decoration: none;
+      background: #fef2f2;
+      padding: 6px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      padding: 8px 10px 10px;
+      z-index: 50;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--primary); }
+    .nav-icon { font-size: 20px; }
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="hero-top">
+      <div class="brand">
+        <span class="brand-badge">LGS 27</span>
+        <h1>Çalışma Takip</h1>
+      </div>
+      <button id="installBtn" class="install-btn">📲 Uygulamayı Yükle</button>
+    </div>
+
+    <div class="countdown-grid" aria-label="LGS Geri Sayım">
+      <div class="cd-box"><div class="cd-num" id="cdDays">--</div><div class="cd-lbl">Gün</div></div>
+      <div class="cd-box"><div class="cd-num" id="cdHours">--</div><div class="cd-lbl">Saat</div></div>
+      <div class="cd-box"><div class="cd-num" id="cdMins">--</div><div class="cd-lbl">Dakika</div></div>
+      <div class="cd-box"><div class="cd-num" id="cdSecs">--</div><div class="cd-lbl">Saniye</div></div>
+    </div>
+
+    <div class="overall-progress">
+      <div class="prog-header">
+        <span>1. Aşama (28 Gün) İlerlemesi</span>
+        <strong id="overallText">0 / 112 Görev (%0)</strong>
+      </div>
+      <div class="prog-track"><div class="prog-fill" id="overallBar"></div></div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- PROGRAM VIEW -->
+    <section id="view-program" class="view active">
+      <div class="week-row">
+        <div class="week-tabs">
+          <button class="week-btn active" data-week="1">1. Hafta</button>
+          <button class="week-btn" data-week="2">2. Hafta</button>
+          <button class="week-btn" data-week="3">3. Hafta</button>
+          <button class="week-btn" data-week="4">4. Hafta</button>
+        </div>
+        <button class="today-btn" id="jumpTodayBtn">Bugün</button>
+      </div>
+
+      <div class="day-strip" id="dayStrip"></div>
+
+      <div class="day-card-head">
+        <div>
+          <h2 class="day-title" id="dayTitle">1. Gün — 21 Aralık Pazartesi</h2>
+          <p class="day-sub" id="dayTheme"></p>
+        </div>
+        <div class="day-badge" id="dayBadge">0 / 4</div>
+      </div>
+
+      <div id="taskList"></div>
+
+      <button class="wa-btn" id="waShareBtn">
+        <span>💬</span> Günün Raporunu WhatsApp'tan Gönder
+      </button>
+    </section>
+
+    <!-- TIMER VIEW -->
+    <section id="view-timer" class="view">
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:16px;">⏱️ Blok Çalışma Sayacı</h3>
+        <p style="margin:0 0 12px;font-size:12px;color:var(--muted);">45 dk odaklan + 10 dk telefonsuz mola ritmi.</p>
+        <div class="preset-row">
+          <button class="preset-btn active" data-min="45">45 dk Ders</button>
+          <button class="preset-btn" data-min="10">10 dk Mola</button>
+          <button class="preset-btn" data-min="20">20 dk Paragraf</button>
+        </div>
+        <div class="timer-display" id="timerDisplay">45:00</div>
+        <div class="timer-controls">
+          <button class="btn-primary" id="timerStartBtn">Başlat</button>
+          <button class="btn-secondary" id="timerResetBtn">Sıfırla</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:15px;">📌 Günlük Altın Kurallar</h3>
+        <ul class="guide-list">
+          <li><strong>İlk iş Paragraf:</strong> Güne 1 test JETT Paragraf (20 dk) çözerek başla.</li>
+          <li><strong>Video Çözüm Şart:</strong> Yanlış veya boş soruların video çözümü izlenmeden o test bitmiş sayılmaz.</li>
+          <li><strong>Telefonsuz Mola:</strong> 10 dakikalık molalarda telefona bakmak yerine su içip odayı havalandır.</li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ANNE PANELI & NOTLAR VIEW -->
+    <section id="view-notes" class="view">
+      <div class="card">
+        <h3 style="margin:0 0 4px;font-size:16px;">📝 Haftalık Yanlış & Tekrar Defteri</h3>
+        <p style="margin:0;font-size:12px;color:var(--muted);">Pazar günleri tekrar edilecek zorlandığı konuları buraya not al (otomatik kaydedilir).</p>
+        <textarea id="notesArea" placeholder="Örn: Matematik Test 4 soru 7 ve 9 tekrar çözülecek, Fen kalıtım çaprazlama tekrar edilecek..."></textarea>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 8px;font-size:16px;">📺 Sabit YouTube Kanalları</h3>
+        <div class="channel-item">
+          <div><strong>Matematik</strong><br><span style="color:var(--muted);font-size:12px;">Partikül Matematik</span></div>
+          <a class="channel-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Partik%C3%BCl+Matematik+8.+s%C4%B1n%C4%B1f+LGS+oynatma+listesi">Kanala Git ↗</a>
+        </div>
+        <div class="channel-item">
+          <div><strong>Fen Bilimleri</strong><br><span style="color:var(--muted);font-size:12px;">Mehmet Hoca ile Fen</span></div>
+          <a class="channel-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Mehmet+Hoca+ile+Fen+8.+s%C4%B1n%C4%B1f+LGS">Kanala Git ↗</a>
+        </div>
+        <div class="channel-item">
+          <div><strong>Türkçe</strong><br><span style="color:var(--muted);font-size:12px;">Rüştü Hoca</span></div>
+          <a class="channel-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=R%C3%BC%C5%9Ft%C3%BC+Hoca+8.+s%C4%B1n%C4%B1f+LGS">Kanala Git ↗</a>
+        </div>
+        <div class="channel-item">
+          <div><strong>İnkılap Tarihi</strong><br><span style="color:var(--muted);font-size:12px;">Sosyal Kale</span></div>
+          <a class="channel-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Sosyal+Kale+8.+s%C4%B1n%C4%B1f+ink%C4%B1lap">Kanala Git ↗</a>
+        </div>
+        <div class="channel-item">
+          <div><strong>Din Kültürü</strong><br><span style="color:var(--muted);font-size:12px;">Cebrail Hocam</span></div>
+          <a class="channel-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Cebrail+Hocam+8.+s%C4%B1n%C4%B1f+din+k%C3%BClt%C3%BCr%C3%BC">Kanala Git ↗</a>
+        </div>
+        <div class="channel-item">
+          <div><strong>İngilizce</strong><br><span style="color:var(--muted);font-size:12px;">Ms. Jasmin ELT</span></div>
+          <a class="channel-link" target="_blank" rel="noopener" href="https://www.youtube.com/results?search_query=Ms+Jasmin+ELT+8.+s%C4%B1n%C4%B1f">Kanala Git ↗</a>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin:0 0 6px;font-size:15px;">📲 Android Ana Ekrana Ekleme</h3>
+        <ul class="guide-list">
+          <li>Sağ üstte <strong>"Uygulamayı Yükle"</strong> butonu çıktıysa ona dokunmanız yeterli.</li>
+          <li>Çıkmadıysa Chrome/Brave menüsünden (<strong>⋮</strong>) <strong>"Ana ekrana ekle"</strong> veya <strong>"Uygulamayı yükle"</strong> seçeneğine dokunun.</li>
+          <li>Artık telefonun ana ekranında tam ekran uygulama gibi açılır ve internetsiz de çalışır.</li>
+        </ul>
+      </div>
+    </section>
+  </main>
+
+  <nav class="bottom-nav">
+    <button class="nav-btn active" data-view="program"><span class="nav-icon">📅</span>Program</button>
+    <button class="nav-btn" data-view="timer"><span class="nav-icon">⏱️</span>Sayaç</button>
+    <button class="nav-btn" data-view="notes"><span class="nav-icon">👩‍👦</span>Anne Paneli</button>
+  </nav>
+
+  <script>
+    const SCHEDULE = [{"day": 1, "week": 1, "date": "2026-12-21", "label": "21 Aralık", "weekday": "Pazartesi", "theme": "7. Sınıf Matematik Temeli ve Sisteme Alışma", "tasks": [{"id": "d1_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül (Paragrafta Anlam) — Test 1", "video": null}, {"id": "d1_mat", "subject": "Matematik", "book": "Temel Pratik (Defter)", "desc": "7. Sınıf: Tam Sayılarda 4 İşlem videosunu izle + 25 işlem pratiği yap", "video": {"channel": "Partikül Matematik", "title": "7. Sınıf Tam Sayılarla İşlemler Tekrar", "query": "Partikül Matematik 7. sınıf tam sayılarla işlemler"}}, {"id": "d1_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "Mevsimlerin Oluşumu videosu + 1. Ünite Test 1–2", "video": {"channel": "Mehmet Hoca ile Fen", "title": "8. Sınıf LGS Mevsimlerin Oluşumu", "query": "Mehmet Hoca ile Fen 8. sınıf mevsimlerin oluşumu"}}, {"id": "d1_ara", "subject": "İngilizce", "book": "More & More Dictionary", "desc": "Unit 1 (Friendship) kelimelerini çalış + konu videosu", "video": {"channel": "Ms. Jasmin ELT", "title": "8. Sınıf İngilizce 1. Ünite Friendship", "query": "Ms Jasmin ELT 8. sınıf 1. ünite friendship"}}]}, {"day": 2, "week": 1, "date": "2026-12-22", "label": "22 Aralık", "weekday": "Salı", "theme": "7. Sınıf Matematik Temeli ve Sisteme Alışma", "tasks": [{"id": "d2_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 2", "video": null}, {"id": "d2_mat", "subject": "Matematik", "book": "Temel Pratik (Defter)", "desc": "7. Sınıf: Rasyonel Sayılarda İşlemler videosu + 25 işlem pratiği", "video": {"channel": "Partikül Matematik", "title": "7. Sınıf Rasyonel Sayılarla İşlemler", "query": "Partikül Matematik 7. sınıf rasyonel sayılarla işlemler"}}, {"id": "d2_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Sözcükte Anlam videosu + s. 3–16", "video": {"channel": "Rüştü Hoca", "title": "LGS 8. Sınıf Sözcükte Anlam", "query": "Rüştü Hoca LGS sözcükte anlam"}}, {"id": "d2_ara", "subject": "İnkılap Tarihi", "book": "İşleyen Zeka İnkılap Soru Bankası", "desc": "1. Ünite (Bir Kahraman Doğuyor) videosu + Test 1–4", "video": {"channel": "Sosyal Kale", "title": "8. Sınıf İnkılap 1. Ünite Bir Kahraman Doğuyor", "query": "Sosyal Kale 8. sınıf 1. ünite bir kahraman doğuyor"}}]}, {"day": 3, "week": 1, "date": "2026-12-23", "label": "23 Aralık", "weekday": "Çarşamba", "theme": "7. Sınıf Matematik Temeli ve Sisteme Alışma", "tasks": [{"id": "d3_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 3", "video": null}, {"id": "d3_mat", "subject": "Matematik", "book": "Temel Pratik (Defter)", "desc": "7. Sınıf: Cebirsel İfadeler & Basit Denklemler + 25 işlem pratiği", "video": {"channel": "Partikül Matematik", "title": "7. Sınıf Cebirsel İfadeler ve Eşitlik Denklem", "query": "Partikül Matematik 7. sınıf cebirsel ifadeler denklemler"}}, {"id": "d3_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "Mevsimlerin Oluşumu kısa tekrar + 1. Ünite Test 3–5", "video": null}, {"id": "d3_ara", "subject": "Din Kültürü", "book": "Nartest Mod Din Kültürü", "desc": "1. Ünite (Kader İnancı) Video 1 + Test 1–4", "video": {"channel": "Cebrail Hocam", "title": "8. Sınıf Din Kültürü 1. Ünite Kader İnancı", "query": "Cebrail Hocam 8. sınıf kader inancı"}}]}, {"day": 4, "week": 1, "date": "2026-12-24", "label": "24 Aralık", "weekday": "Perşembe", "theme": "7. Sınıf Matematik Temeli ve Sisteme Alışma", "tasks": [{"id": "d4_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 4", "video": null}, {"id": "d4_mat", "subject": "Matematik", "book": "Temel Pratik (Defter)", "desc": "7. Sınıf: Oran-Orantı ve Yüzdeler videosu + 25 işlem pratiği", "video": {"channel": "Partikül Matematik", "title": "7. Sınıf Oran Orantı ve Yüzdeler", "query": "Partikül Matematik 7. sınıf oran orantı yüzdeler"}}, {"id": "d4_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Sözcükler Arası Anlam İlişkileri + s. 17–28", "video": null}, {"id": "d4_ara", "subject": "İngilizce", "book": "More & More Practice Book", "desc": "Unit 1 Practice Book alıştırmaları + Revision Test 1", "video": null}]}, {"day": 5, "week": 1, "date": "2026-12-25", "label": "25 Aralık", "weekday": "Cuma", "theme": "8. Sınıf Matematiğe Başlangıç (Cuma Nefes Alanı)", "tasks": [{"id": "d5_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 5", "video": null}, {"id": "d5_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "8. Sınıf Başlangıç: Çarpanlar ve Katlar (Giriş) + Test 1–2", "video": {"channel": "Partikül Matematik", "title": "LGS Çarpanlar ve Katlar Konu Anlatımı", "query": "Partikül Matematik LGS çarpanlar ve katlar"}}, {"id": "d5_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "İklim ve Hava Hareketleri videosu + 1. Ünite Test 6–8", "video": {"channel": "Mehmet Hoca ile Fen", "title": "8. Sınıf İklim ve Hava Hareketleri", "query": "Mehmet Hoca ile Fen iklim ve hava hareketleri"}}, {"id": "d5_ara", "subject": "Tekrar", "book": "Hafta İçi Yanlışlar", "desc": "Ara ders yok — Hafta içi boş/yanlış soruların video çözümlerine dönüş", "video": null}]}, {"day": 6, "week": 1, "date": "2026-12-26", "label": "26 Aralık", "weekday": "Cumartesi", "theme": "Hafta Sonu Derinleşme", "tasks": [{"id": "d6_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 6", "video": null}, {"id": "d6_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "EBOB – EKOK videosu + Test 3–5", "video": {"channel": "Partikül Matematik", "title": "LGS EBOB EKOK Konu Anlatımı", "query": "Partikül Matematik LGS EBOB EKOK"}}, {"id": "d6_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Fiilimsiler (İsim-Fiil, Sıfat-Fiil) videosu + s. 29–37", "video": {"channel": "Rüştü Hoca", "title": "8. Sınıf LGS Fiilimsiler Konu Anlatımı", "query": "Rüştü Hoca 8. sınıf fiilimsiler"}}, {"id": "d6_ara", "subject": "İnkılap Tarihi", "book": "İşleyen Zeka İnkılap Soru Bankası", "desc": "1. Ünite Test 5–9 (1. Ünite Bitti!)", "video": null}]}, {"day": 7, "week": 1, "date": "2026-12-27", "label": "27 Aralık", "weekday": "Pazar", "theme": "1. Hafta Kapanış ve Yanlış Kontrolü", "tasks": [{"id": "d7_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 7", "video": null}, {"id": "d7_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "EBOB–EKOK Problemleri & Aralarında Asal + Test 6–8", "video": {"channel": "Partikül Matematik", "title": "EBOB EKOK Problemleri ve Aralarında Asal Sayılar", "query": "Partikül Matematik LGS EBOB EKOK problemleri aralarında asal"}}, {"id": "d7_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen (SB + Yaprak Test)", "desc": "1. Ünite Test 9–12 (Bitti!) + 1. Ünite Yaprak Testleri", "video": null}, {"id": "d7_ara", "subject": "Din Kültürü", "book": "Nartest Mod Din Kültürü", "desc": "1. Ünite Test 5–8 + 20 dk Haftalık Yanlış Kontrolü", "video": null}]}, {"day": 8, "week": 2, "date": "2026-12-28", "label": "28 Aralık", "weekday": "Pazartesi", "theme": "1. Ünite Tamamlama ve Üslü İfadeler", "tasks": [{"id": "d8_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 8", "video": null}, {"id": "d8_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Çarpanlar ve Katlar Pekiştirme + Test 9–10", "video": null}, {"id": "d8_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "DNA ve Genetik Kod videosu + 2. Ünite Test 1–3", "video": {"channel": "Mehmet Hoca ile Fen", "title": "8. Sınıf DNA ve Genetik Kod", "query": "Mehmet Hoca ile Fen DNA ve genetik kod"}}, {"id": "d8_ara", "subject": "İngilizce", "book": "More & More Dictionary", "desc": "Unit 2 (Teen Life) kelimeleri + konu videosu", "video": {"channel": "Ms. Jasmin ELT", "title": "8. Sınıf İngilizce 2. Ünite Teen Life", "query": "Ms Jasmin ELT 8. sınıf 2. ünite teen life"}}]}, {"day": 9, "week": 2, "date": "2026-12-29", "label": "29 Aralık", "weekday": "Salı", "theme": "1. Ünite Tamamlama ve Üslü İfadeler", "tasks": [{"id": "d9_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 9", "video": null}, {"id": "d9_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Çarpanlar ve Katlar Yeni Nesil + Test 11–12 (Konu Bitti!)", "video": null}, {"id": "d9_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Fiilimsiler (Zarf-Fiil) + s. 38–46 (Fiilimsiler Bitti!)", "video": null}, {"id": "d9_ara", "subject": "İnkılap Tarihi", "book": "İşleyen Zeka İnkılap Soru Bankası", "desc": "2. Ünite (Millî Uyanış) Video 1 + Test 1–4", "video": {"channel": "Sosyal Kale", "title": "8. Sınıf İnkılap 2. Ünite Millî Uyanış 1", "query": "Sosyal Kale 8. sınıf 2. ünite milli uyanış"}}]}, {"day": 10, "week": 2, "date": "2026-12-30", "label": "30 Aralık", "weekday": "Çarşamba", "theme": "Üslü İfadeler Başlangıç", "tasks": [{"id": "d10_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 10", "video": null}, {"id": "d10_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Üslü İfadeler (Negatif Üs, Üssün Üssü) + Test 13–14", "video": {"channel": "Partikül Matematik", "title": "LGS Üslü İfadeler Negatif Üs ve Üssün Üssü", "query": "Partikül Matematik LGS üslü ifadeler"}}, {"id": "d10_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "Kalıtım (Çaprazlama) videosu + 2. Ünite Test 4–6", "video": {"channel": "Mehmet Hoca ile Fen", "title": "8. Sınıf Fen Kalıtım ve Çaprazlama", "query": "Mehmet Hoca ile Fen 8. sınıf kalıtım"}}, {"id": "d10_ara", "subject": "Din Kültürü", "book": "Nartest Mod Din Kültürü", "desc": "1. Ünite Video 2 + Test 9–13", "video": {"channel": "Cebrail Hocam", "title": "8. Sınıf Kader İnancı Bölüm 2", "query": "Cebrail Hocam 8. sınıf kader inancı 2"}}]}, {"day": 11, "week": 2, "date": "2026-12-31", "label": "31 Aralık", "weekday": "Perşembe", "theme": "Üslü İfadeler ve Cümlede Anlam", "tasks": [{"id": "d11_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 11", "video": null}, {"id": "d11_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Üslü İfadelerde Çarpma – Bölme videosu + Test 15–16", "video": {"channel": "Partikül Matematik", "title": "Üslü İfadelerde Çarpma ve Bölme İşlemi", "query": "Partikül Matematik üslü ifadelerde çarpma bölme"}}, {"id": "d11_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Cümlede Anlam videosu + s. 47–54", "video": {"channel": "Rüştü Hoca", "title": "8. Sınıf LGS Cümlede Anlam", "query": "Rüştü Hoca LGS cümlede anlam"}}, {"id": "d11_ara", "subject": "İngilizce", "book": "More & More Practice Book", "desc": "Unit 2 Practice Book + Revision Test 2", "video": null}]}, {"day": 12, "week": 2, "date": "2027-01-01", "label": "1 Ocak", "weekday": "Cuma", "theme": "Cuma Nefes Alanı & Pekiştirme", "tasks": [{"id": "d12_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 12", "video": null}, {"id": "d12_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Üslü İfadeler Pekiştirme + Test 17–18", "video": null}, {"id": "d12_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "Mutasyon, Modifikasyon, Adaptasyon videosu + 2. Ünite Test 7–10", "video": {"channel": "Mehmet Hoca ile Fen", "title": "Mutasyon Modifikasyon Adaptasyon Doğal Seçilim", "query": "Mehmet Hoca ile Fen mutasyon modifikasyon adaptasyon"}}, {"id": "d12_ara", "subject": "Tekrar", "book": "Video Çözümleri", "desc": "Ara ders yok — Matematik üslü ifadeler video çözümleri tekrarı", "video": null}]}, {"day": 13, "week": 2, "date": "2027-01-02", "label": "2 Ocak", "weekday": "Cumartesi", "theme": "Çözümleme ve Millî Uyanış", "tasks": [{"id": "d13_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 13", "video": null}, {"id": "d13_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Çözümleme & Çok Büyük/Küçük Sayılar videosu + Test 19–21", "video": {"channel": "Partikül Matematik", "title": "Ondalık Çözümleme Çok Büyük ve Çok Küçük Sayılar", "query": "Partikül Matematik ondalık çözümleme çok büyük çok küçük sayılar"}}, {"id": "d13_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Cümlede Anlam devam + s. 55–62 (Konu Bitti!)", "video": null}, {"id": "d13_ara", "subject": "İnkılap Tarihi", "book": "İşleyen Zeka İnkılap Soru Bankası", "desc": "2. Ünite Video 2 + Test 5–8", "video": {"channel": "Sosyal Kale", "title": "8. Sınıf İnkılap 2. Ünite Millî Uyanış 2", "query": "Sosyal Kale 8. sınıf 2. ünite milli uyanış 2"}}]}, {"day": 14, "week": 2, "date": "2027-01-03", "label": "3 Ocak", "weekday": "Pazar", "theme": "2. Hafta Kapanış ve Ünite Bitişleri", "tasks": [{"id": "d14_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 14", "video": null}, {"id": "d14_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Bilimsel Gösterim videosu + Test 22–24", "video": {"channel": "Partikül Matematik", "title": "LGS Bilimsel Gösterim Konu Anlatımı", "query": "Partikül Matematik LGS bilimsel gösterim"}}, {"id": "d14_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen (SB + Yaprak Test)", "desc": "Biyoteknoloji videosu + 2. Ünite Test 11–14 (Bitti!) + Yaprak Test", "video": {"channel": "Mehmet Hoca ile Fen", "title": "8. Sınıf Biyoteknoloji Konu Anlatımı", "query": "Mehmet Hoca ile Fen 8. sınıf biyoteknoloji"}}, {"id": "d14_ara", "subject": "Din Kültürü", "book": "Nartest Mod Din Kültürü", "desc": "1. Ünite Test 14–17 (1. Ünite Bitti!) + Haftalık Yanlış Kontrolü", "video": null}]}, {"day": 15, "week": 3, "date": "2027-01-04", "label": "4 Ocak", "weekday": "Pazartesi", "theme": "Kareköklü İfadeler ve Basınç Başlangıç", "tasks": [{"id": "d15_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 15", "video": null}, {"id": "d15_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Üslü İfadeler Karma + Test 25–26 (1. Ünite Bitti!)", "video": null}, {"id": "d15_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "Katı Basıncı videosu + 3. Ünite Test 1–3", "video": {"channel": "Mehmet Hoca ile Fen", "title": "8. Sınıf Katı Basıncı Konu Anlatımı", "query": "Mehmet Hoca ile Fen katı basıncı"}}, {"id": "d15_ara", "subject": "İngilizce", "book": "More & More Dictionary", "desc": "Unit 3 (In the Kitchen) kelimeleri + konu videosu", "video": {"channel": "Ms. Jasmin ELT", "title": "8. Sınıf İngilizce 3. Ünite In the Kitchen", "query": "Ms Jasmin ELT 8. sınıf 3. ünite in the kitchen"}}]}, {"day": 16, "week": 3, "date": "2027-01-05", "label": "5 Ocak", "weekday": "Salı", "theme": "Kareköklü İfadeler Başlangıç", "tasks": [{"id": "d16_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 16", "video": null}, {"id": "d16_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Tam Kare Sayılar & Karekök Tahmini videosu + Test 27–28", "video": {"channel": "Partikül Matematik", "title": "LGS Kareköklü İfadeler Tam Kare ve Tahmin", "query": "Partikül Matematik LGS kareköklü ifadeler tam kare"}}, {"id": "d16_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Geçiş İfadeleri & Deyimler/Atasözleri + s. 63–72", "video": null}, {"id": "d16_ara", "subject": "İnkılap Tarihi", "book": "İşleyen Zeka İnkılap Soru Bankası", "desc": "2. Ünite Video 3 + Test 9–12", "video": {"channel": "Sosyal Kale", "title": "8. Sınıf İnkılap 2. Ünite Millî Uyanış 3", "query": "Sosyal Kale 8. sınıf 2. ünite milli uyanış 3"}}]}, {"day": 17, "week": 3, "date": "2027-01-06", "label": "6 Ocak", "weekday": "Çarşamba", "theme": "Karekök İşlemleri ve Sıvı Basıncı", "tasks": [{"id": "d17_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 17", "video": null}, {"id": "d17_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "a√b Yazma ve Sıralama videosu + Test 29–30", "video": {"channel": "Partikül Matematik", "title": "Kareköklü İfadeleri a kök b Şeklinde Yazma ve Sıralama", "query": "Partikül Matematik karekök a kök b yazma sıralama"}}, {"id": "d17_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "Sıvı Basıncı videosu + 3. Ünite Test 4–6", "video": {"channel": "Mehmet Hoca ile Fen", "title": "8. Sınıf Sıvı Basıncı Konu Anlatımı", "query": "Mehmet Hoca ile Fen sıvı basıncı"}}, {"id": "d17_ara", "subject": "Din Kültürü", "book": "Nartest Mod Din Kültürü", "desc": "2. Ünite (Zekât ve Sadaka) Video 1 + Test 18–22", "video": {"channel": "Cebrail Hocam", "title": "8. Sınıf Din Kültürü 2. Ünite Zekât ve Sadaka", "query": "Cebrail Hocam 8. sınıf zekat ve sadaka"}}]}, {"day": 18, "week": 3, "date": "2027-01-07", "label": "7 Ocak", "weekday": "Perşembe", "theme": "Karekökte Çarpma-Bölme ve Cümlenin Ögeleri", "tasks": [{"id": "d18_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 18", "video": null}, {"id": "d18_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Karekökte Çarpma ve Bölme videosu + Test 31–32", "video": {"channel": "Partikül Matematik", "title": "Kareköklü İfadelerde Çarpma ve Bölme", "query": "Partikül Matematik kareköklü ifadelerde çarpma bölme"}}, {"id": "d18_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Cümlenin Ögeleri (Temel Ögeler) videosu + s. 73–83", "video": {"channel": "Rüştü Hoca", "title": "8. Sınıf LGS Cümlenin Ögeleri", "query": "Rüştü Hoca 8. sınıf cümlenin ögeleri"}}, {"id": "d18_ara", "subject": "İngilizce", "book": "More & More Practice Book", "desc": "Unit 3 Practice Book + Revision Test 3", "video": null}]}, {"day": 19, "week": 3, "date": "2027-01-08", "label": "8 Ocak", "weekday": "Cuma", "theme": "Cuma Nefes Alanı & Gaz Basıncı", "tasks": [{"id": "d19_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 19", "video": null}, {"id": "d19_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Karekökte Çarpma – Bölme Pekiştirme + Test 33–34", "video": null}, {"id": "d19_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "Gaz Basıncı videosu + 3. Ünite Test 7–9", "video": {"channel": "Mehmet Hoca ile Fen", "title": "8. Sınıf Gaz Basıncı Konu Anlatımı", "query": "Mehmet Hoca ile Fen gaz basıncı"}}, {"id": "d19_ara", "subject": "Tekrar", "book": "Karekök Pratik", "desc": "Ara ders yok — Karekök işlem pratiği ve yanlış tekrarı", "video": null}]}, {"day": 20, "week": 3, "date": "2027-01-09", "label": "9 Ocak", "weekday": "Cumartesi", "theme": "Karekökte Toplama-Çıkarma ve İnkılap 2. Ünite Bitiş", "tasks": [{"id": "d20_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 20", "video": null}, {"id": "d20_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Karekökte Toplama ve Çıkarma videosu + Test 35–37", "video": {"channel": "Partikül Matematik", "title": "Kareköklü İfadelerde Toplama ve Çıkarma", "query": "Partikül Matematik kareköklü ifadelerde toplama çıkarma"}}, {"id": "d20_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Cümlenin Ögeleri (Yardımcı Ögeler) + s. 84–94 (Bitti!)", "video": null}, {"id": "d20_ara", "subject": "İnkılap Tarihi", "book": "İşleyen Zeka İnkılap (SB + Yaprak)", "desc": "2. Ünite Test 13–15 (Bitti!) + 2. Ünite Yaprak Testleri", "video": null}]}, {"day": 21, "week": 3, "date": "2027-01-10", "label": "10 Ocak", "weekday": "Pazar", "theme": "3. Hafta Kapanış ve Basınç Bitiş", "tasks": [{"id": "d21_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 21", "video": null}, {"id": "d21_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Karekök Karma Tekrar + Test 38–39", "video": null}, {"id": "d21_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen (SB + Yaprak Test)", "desc": "3. Ünite Test 10–11 (Basınç Bitti!) + 3. Ünite Yaprak Testleri", "video": null}, {"id": "d21_ara", "subject": "Din Kültürü", "book": "Nartest Mod Din Kültürü", "desc": "2. Ünite Test 23–27 + Haftalık Yanlış Kontrolü", "video": null}]}, {"day": 22, "week": 4, "date": "2027-01-11", "label": "11 Ocak", "weekday": "Pazartesi", "theme": "Karekök Bitiş, Veri Analizi ve 4. Ünite Fen", "tasks": [{"id": "d22_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 22", "video": null}, {"id": "d22_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Ondalık Karekök & Gerçek Sayılar videosu + Test 40–41", "video": {"channel": "Partikül Matematik", "title": "Ondalık İfadelerin Karekökü ve Gerçek Sayılar", "query": "Partikül Matematik ondalık karekök gerçek sayılar"}}, {"id": "d22_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "Periyodik Sistem videosu + 4. Ünite Test 1–3", "video": {"channel": "Mehmet Hoca ile Fen", "title": "8. Sınıf Periyodik Sistem Konu Anlatımı", "query": "Mehmet Hoca ile Fen periyodik sistem"}}, {"id": "d22_ara", "subject": "İngilizce", "book": "More & More Dictionary", "desc": "Unit 4 (On the Phone) kelimeleri + konu videosu", "video": {"channel": "Ms. Jasmin ELT", "title": "8. Sınıf İngilizce 4. Ünite On the Phone", "query": "Ms Jasmin ELT 8. sınıf 4. ünite on the phone"}}]}, {"day": 23, "week": 4, "date": "2027-01-12", "label": "12 Ocak", "weekday": "Salı", "theme": "Karekök Pekiştirme ve Cümlede Vurgu", "tasks": [{"id": "d23_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 23", "video": null}, {"id": "d23_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Kareköklü İfadeler Pekiştirme + Test 42–43", "video": null}, {"id": "d23_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Cümlede Vurgu + s. 95–100", "video": null}, {"id": "d23_ara", "subject": "İnkılap Tarihi", "book": "İşleyen Zeka İnkılap Soru Bankası", "desc": "3. Ünite (Ya İstiklal Ya Ölüm) Video 1 + Test 1–4", "video": {"channel": "Sosyal Kale", "title": "8. Sınıf İnkılap 3. Ünite Ya İstiklal Ya Ölüm 1", "query": "Sosyal Kale 8. sınıf 3. ünite ya istiklal ya ölüm"}}]}, {"day": 24, "week": 4, "date": "2027-01-13", "label": "13 Ocak", "weekday": "Çarşamba", "theme": "Karekök Yeni Nesil ve Fiziksel-Kimyasal Değişimler", "tasks": [{"id": "d24_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 24", "video": null}, {"id": "d24_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Kareköklü İfadeler Yeni Nesil + Test 44–45", "video": null}, {"id": "d24_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "Fiziksel ve Kimyasal Değişimler videosu + 4. Ünite Test 4–6", "video": {"channel": "Mehmet Hoca ile Fen", "title": "Fiziksel ve Kimyasal Değişimler 8. Sınıf", "query": "Mehmet Hoca ile Fen fiziksel ve kimyasal değişimler"}}, {"id": "d24_ara", "subject": "Din Kültürü", "book": "Nartest Mod Din Kültürü", "desc": "2. Ünite Video 2 + Test 28–31", "video": {"channel": "Cebrail Hocam", "title": "8. Sınıf Zekât ve Sadaka Bölüm 2", "query": "Cebrail Hocam 8. sınıf zekat ve sadaka 2"}}]}, {"day": 25, "week": 4, "date": "2027-01-14", "label": "14 Ocak", "weekday": "Perşembe", "theme": "Karekök Bitiş ve Yazım Kuralları", "tasks": [{"id": "d25_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül — Test 25", "video": null}, {"id": "d25_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Kareköklü İfadeler Yeni Nesil + Test 46–48 (Karekök Bitti!)", "video": null}, {"id": "d25_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Yazım Kuralları videosu + s. 185–198", "video": {"channel": "Rüştü Hoca", "title": "8. Sınıf LGS Yazım Kuralları", "query": "Rüştü Hoca LGS yazım kuralları"}}, {"id": "d25_ara", "subject": "İngilizce", "book": "More & More Practice Book", "desc": "Unit 4 Practice Book + Revision Test 4", "video": null}]}, {"day": 26, "week": 4, "date": "2027-01-15", "label": "15 Ocak", "weekday": "Cuma", "theme": "1. Fasikül Bitiş & Veri Analizi Başlangıç", "tasks": [{"id": "d26_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "1. Fasikül Tarama Testi (1. Fasikül Bitti!)", "video": null}, {"id": "d26_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Veri Analizi (Grafikler) videosu + Test 49–50", "video": {"channel": "Partikül Matematik", "title": "LGS Veri Analizi Çizgi Sütun Daire Grafiği", "query": "Partikül Matematik LGS veri analizi"}}, {"id": "d26_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "Kimyasal Tepkimeler videosu + 4. Ünite Test 7–9", "video": {"channel": "Mehmet Hoca ile Fen", "title": "8. Sınıf Kimyasal Tepkimeler", "query": "Mehmet Hoca ile Fen kimyasal tepkimeler"}}, {"id": "d26_ara", "subject": "Tekrar", "book": "1. Ay Eksik Listesi", "desc": "Ara ders yok — 1. Ay genel eksik listesi çıkarma", "video": null}]}, {"day": 27, "week": 4, "date": "2027-01-16", "label": "16 Ocak", "weekday": "Cumartesi", "theme": "Veri Analizi ve Noktalama İşaretleri", "tasks": [{"id": "d27_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "2. Fasikül (Paragrafta Yapı) — Test 1", "video": null}, {"id": "d27_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Veri Analizi Soru Çözümü + Test 51–53", "video": null}, {"id": "d27_tur", "subject": "Türkçe", "book": "Arı Yayıncılık Türkçe Atölyem", "desc": "Noktalama İşaretleri videosu + s. 199–214", "video": {"channel": "Rüştü Hoca", "title": "8. Sınıf LGS Noktalama İşaretleri", "query": "Rüştü Hoca LGS noktalama işaretleri"}}, {"id": "d27_ara", "subject": "İnkılap Tarihi", "book": "İşleyen Zeka İnkılap Soru Bankası", "desc": "3. Ünite Video 2 + Test 5–8", "video": {"channel": "Sosyal Kale", "title": "8. Sınıf İnkılap 3. Ünite Ya İstiklal Ya Ölüm 2", "query": "Sosyal Kale 8. sınıf 3. ünite ya istiklal ya ölüm 2"}}]}, {"day": 28, "week": 4, "date": "2027-01-17", "label": "17 Ocak", "weekday": "Pazar", "theme": "1. Ay Büyük Kapanış ve Değerlendirme", "tasks": [{"id": "d28_par", "subject": "Paragraf", "book": "Ünlüler Karması JETT Paragraf", "desc": "2. Fasikül — Test 2", "video": null}, {"id": "d28_mat", "subject": "Matematik", "book": "Hız Yayınları Matematik", "desc": "Veri Analizi Yeni Nesil + Test 54–55", "video": null}, {"id": "d28_fen", "subject": "Fen Bilimleri", "book": "İşleyen Zeka Fen Soru Bankası", "desc": "Asitler ve Bazlar (Giriş) videosu + 4. Ünite Test 10–12", "video": {"channel": "Mehmet Hoca ile Fen", "title": "8. Sınıf Asitler ve Bazlar Konu Anlatımı", "query": "Mehmet Hoca ile Fen asitler ve bazlar"}}, {"id": "d28_ara", "subject": "Din Kültürü", "book": "Nartest Mod Din Kültürü", "desc": "2. Ünite Test 32–36 (2. Ünite Bitti!) + Ay Sonu Büyük Kontrol", "video": null}]}];
+    const STORAGE_KEY = 'lgs2027_checked_v1';
+    const NOTES_KEY = 'lgs2027_notes_v1';
+
+    let checkedMap = JSON.parse(localStorage.getItem(STORAGE_KEY) || '{}');
+    let selectedWeek = 1;
+    let selectedDayNum = 1;
+
+    // 1. Register Service Worker for PWA
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(() => {});
+      });
+    }
+
+    // 2. Native PWA Install Prompt
+    let deferredPrompt = null;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+    installBtn.addEventListener('click', async () => {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      const { outcome } = await deferredPrompt.userChoice;
+      if (outcome === 'accepted') installBtn.style.display = 'none';
+      deferredPrompt = null;
+    });
+
+    // 3. Live LGS 2027 Countdown (6 June 2027 09:30 TRT)
+    const LGS_DATE = new Date('2027-06-06T09:30:00+03:00').getTime();
+    function updateCountdown() {
+      const now = Date.now();
+      const diff = Math.max(0, LGS_DATE - now);
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+      document.getElementById('cdDays').textContent = days;
+      document.getElementById('cdHours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('cdMins').textContent = String(mins).padStart(2, '0');
+      document.getElementById('cdSecs').textContent = String(secs).padStart(2, '0');
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // 4. Helper: Subject CSS class
+    function subjClass(subj) {
+      if (subj.startsWith('Fen')) return 'subj-Fen';
+      if (subj.startsWith('İnkılap')) return 'subj-İnkılap';
+      if (subj.startsWith('Din')) return 'subj-Din';
+      return 'subj-' + subj;
+    }
+
+    // 5. Render Overall Progress
+    function renderOverall() {
+      const total = SCHEDULE.reduce((acc, d) => acc + d.tasks.length, 0);
+      const done = SCHEDULE.reduce((acc, d) => acc + d.tasks.filter(t => checkedMap[t.id]).length, 0);
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('overallText').textContent = `${done} / ${total} Görev (%${pct})`;
+      document.getElementById('overallBar').style.width = pct + '%';
+    }
+
+    // 6. Render Week & Day Strip
+    function renderDayStrip() {
+      const strip = document.getElementById('dayStrip');
+      strip.innerHTML = '';
+      const weekDays = SCHEDULE.filter(d => d.week === selectedWeek);
+      weekDays.forEach(d => {
+        const doneCount = d.tasks.filter(t => checkedMap[t.id]).length;
+        const isDone = doneCount === d.tasks.length;
+        const isPartial = doneCount > 0 && !isDone;
+        const pill = document.createElement('button');
+        pill.className = `day-pill ${d.day === selectedDayNum ? 'active' : ''} ${isDone ? 'done' : isPartial ? 'partial' : ''}`;
+        pill.innerHTML = `
+          <div class="dp-w">${d.weekday.slice(0, 3)}</div>
+          <div class="dp-d">${d.label.split(' ')[0]}</div>
+          <div class="dp-dot"></div>
+        `;
+        pill.onclick = () => {
+          selectedDayNum = d.day;
+          renderAll();
+        };
+        strip.appendChild(pill);
+      });
+    }
+
+    // 7. Render Selected Day Tasks
+    function renderDayTasks() {
+      const dayObj = SCHEDULE.find(d => d.day === selectedDayNum) || SCHEDULE[0];
+      const doneCount = dayObj.tasks.filter(t => checkedMap[t.id]).length;
+      document.getElementById('dayTitle').textContent = `${dayObj.day}. Gün — ${dayObj.label} ${dayObj.weekday}`;
+      document.getElementById('dayTheme').textContent = dayObj.theme;
+      const badge = document.getElementById('dayBadge');
+      badge.textContent = `${doneCount} / ${dayObj.tasks.length}`;
+      badge.className = 'day-badge' + (doneCount === dayObj.tasks.length ? ' complete' : '');
+
+      const list = document.getElementById('taskList');
+      list.innerHTML = '';
+      dayObj.tasks.forEach(task => {
+        const isChecked = !!checkedMap[task.id];
+        const card = document.createElement('div');
+        card.className = 'task-card' + (isChecked ? ' checked' : '');
+        const ytUrl = task.video
+          ? `https://www.youtube.com/results?search_query=${encodeURIComponent(task.video.query)}`
+          : '';
+        card.innerHTML = `
+          <div class="task-top" data-id="${task.id}">
+            <div class="checkbox">${isChecked ? '✓' : ''}</div>
+            <div class="task-body">
+              <div class="subject-row">
+                <span class="subj-tag ${subjClass(task.subject)}">${task.subject}</span>
+                <span class="book-name">${task.book}</span>
+              </div>
+              <div class="task-desc">${task.desc}</div>
+            </div>
+          </div>
+          ${task.video ? `
+            <div class="video-box">
+              <div class="video-info">
+                <div class="video-ch">▶ ${task.video.channel}</div>
+                <div class="video-title">${task.video.title}</div>
+              </div>
+              <a class="yt-btn" href="${ytUrl}" target="_blank" rel="noopener">YouTube'da Aç</a>
+            </div>
+          ` : ''}
+        `;
+        card.querySelector('.task-top').addEventListener('click', () => {
+          checkedMap[task.id] = !checkedMap[task.id];
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(checkedMap));
+          renderAll();
+        });
+        list.appendChild(card);
+      });
+    }
+
+    function renderAll() {
+      document.querySelectorAll('.week-btn').forEach(b => {
+        b.classList.toggle('active', Number(b.dataset.week) === selectedWeek);
+      });
+      renderOverall();
+      renderDayStrip();
+      renderDayTasks();
+    }
+
+    // Week tab clicks
+    document.querySelectorAll('.week-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        selectedWeek = Number(btn.dataset.week);
+        const firstDay = SCHEDULE.find(d => d.week === selectedWeek);
+        if (firstDay) selectedDayNum = firstDay.day;
+        renderAll();
+      });
+    });
+
+    // Jump to Today
+    function jumpToToday() {
+      const now = new Date();
+      const iso = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+      const match = SCHEDULE.find(d => d.date === iso);
+      if (match) {
+        selectedWeek = match.week;
+        selectedDayNum = match.day;
+      } else {
+        selectedWeek = 1;
+        selectedDayNum = 1;
+      }
+      renderAll();
+    }
+    document.getElementById('jumpTodayBtn').addEventListener('click', jumpToToday);
+
+    // WhatsApp Report
+    document.getElementById('waShareBtn').addEventListener('click', () => {
+      const dayObj = SCHEDULE.find(d => d.day === selectedDayNum);
+      const doneCount = dayObj.tasks.filter(t => checkedMap[t.id]).length;
+      let msg = `📚 *LGS 2027 Günlük Rapor*\n📅 ${dayObj.day}. Gün (${dayObj.label} ${dayObj.weekday})\n📊 Tamamlanan: ${doneCount}/${dayObj.tasks.length}\n\n`;
+      dayObj.tasks.forEach(t => {
+        msg += `${checkedMap[t.id] ? '✅' : '⬜'} *${t.subject}:* ${t.desc}\n`;
+      });
+      window.open(`https://wa.me/?text=${encodeURIComponent(msg)}`, '_blank');
+    });
+
+    // Bottom Navigation
+    document.querySelectorAll('.nav-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById('view-' + btn.dataset.view).classList.add('active');
+      });
+    });
+
+    // Timer Logic
+    let timerSeconds = 45 * 60;
+    let timerInterval = null;
+    let currentPresetMin = 45;
+
+    function updateTimerUI() {
+      const m = Math.floor(timerSeconds / 60);
+      const s = timerSeconds % 60;
+      document.getElementById('timerDisplay').textContent = `${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}`;
+    }
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        document.getElementById('timerStartBtn').textContent = 'Başlat';
+        document.querySelectorAll('.preset-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentPresetMin = Number(btn.dataset.min);
+        timerSeconds = currentPresetMin * 60;
+        updateTimerUI();
+      });
+    });
+    document.getElementById('timerStartBtn').addEventListener('click', () => {
+      const btn = document.getElementById('timerStartBtn');
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        btn.textContent = 'Devam Et';
+      } else {
+        btn.textContent = 'Duraklat';
+        timerInterval = setInterval(() => {
+          if (timerSeconds > 0) {
+            timerSeconds--;
+            updateTimerUI();
+          } else {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            btn.textContent = 'Başlat';
+            alert('⏰ Süre doldu! Harika iş çıkardın.');
+          }
+        }, 1000);
+      }
+    });
+    document.getElementById('timerResetBtn').addEventListener('click', () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      document.getElementById('timerStartBtn').textContent = 'Başlat';
+      timerSeconds = currentPresetMin * 60;
+      updateTimerUI();
+    });
+
+    // Notes persistence
+    const notesArea = document.getElementById('notesArea');
+    notesArea.value = localStorage.getItem(NOTES_KEY) || '';
+    notesArea.addEventListener('input', () => {
+      localStorage.setItem(NOTES_KEY, notesArea.value);
+    });
+
+    // Init
+    jumpToToday();
+  </script>
+</body>
+</html>
